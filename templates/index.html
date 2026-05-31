@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>TicketSense | AI Support Ticket Classifier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script>
+      const storedTheme = localStorage.getItem("ticketsense-theme");
+      const systemTheme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = storedTheme || systemTheme;
+    </script>
+  </head>
+  <body>
+    <nav class="app-nav">
+      <div class="brand">
+        <span class="brand-mark">TS</span>
+        <div>
+          <strong>TicketSense</strong>
+          <span>AI support triage</span>
+        </div>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
+        <span class="icon sun" aria-hidden="true"></span>
+        <span class="icon moon" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+    <main class="app-shell">
+      <section class="hero-panel">
+        <div>
+          <p class="eyebrow">Support Intelligence Console</p>
+          <h1>Classify every customer ticket with speed, context, and confidence.</h1>
+          <p class="hero-copy">
+            TicketSense uses rule-based NLP, keyword weighting, sentiment cues, and urgency patterns
+            to route support messages into actionable categories.
+          </p>
+        </div>
+        <div class="hero-stats" aria-label="TicketSense statistics">
+          <div>
+            <strong id="totalTickets">0</strong>
+            <span>Analyzed tickets</span>
+          </div>
+          <div>
+            <strong id="urgentTickets">0</strong>
+            <span>Urgent queue</span>
+          </div>
+          <div>
+            <strong id="avgConfidence">0%</strong>
+            <span>Avg. confidence</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel classifier-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Classifier</p>
+              <h2>Analyze a support ticket</h2>
+            </div>
+            <span class="live-pill">Live NLP engine</span>
+          </div>
+          <form id="ticketForm">
+            <label for="ticketMessage">Customer message</label>
+            <textarea id="ticketMessage" name="message" rows="9" placeholder="Paste a customer support ticket here..."></textarea>
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Classify Ticket</button>
+              <button class="ghost-button" id="sampleButton" type="button">Load Sample</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="panel result-panel" id="resultPanel">
+          <div class="empty-state" id="emptyResult">
+            <span class="pulse-dot"></span>
+            <h2>Awaiting ticket analysis</h2>
+            <p>Results appear here with category, priority, sentiment, confidence, keywords, and response template.</p>
+          </div>
+          <div class="result-content hidden" id="resultContent">
+            <div class="result-topline">
+              <span class="badge" id="categoryBadge">General Inquiry</span>
+              <span class="confidence" id="confidenceScore">0%</span>
+            </div>
+            <div class="signal-grid">
+              <div>
+                <span>Priority</span>
+                <strong id="priorityValue">Low</strong>
+              </div>
+              <div>
+                <span>Sentiment</span>
+                <strong id="sentimentValue">Neutral</strong>
+              </div>
+            </div>
+            <div class="keywords" id="keywordList"></div>
+            <div class="response-card">
+              <div class="response-header">
+                <h3>Suggested response</h3>
+                <button class="copy-button" id="copyResponse" type="button">Copy</button>
+              </div>
+              <p id="responseText"></p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="analytics-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Dashboard</p>
+              <h2>Ticket breakdown</h2>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="categoryChart" aria-label="Category breakdown chart"></canvas>
+          </div>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Operations</p>
+              <h2>Priority distribution</h2>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="priorityChart" aria-label="Priority distribution chart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-heading history-heading">
+          <div>
+            <p class="eyebrow">History</p>
+            <h2>Previously analyzed tickets</h2>
+          </div>
+          <div class="history-actions">
+            <a class="ghost-button" href="/api/export">Export CSV</a>
+            <button class="danger-button" id="clearHistory" type="button">Clear History</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Message</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Sentiment</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable">
+              <tr>
+                <td colspan="5" class="table-empty">No analyzed tickets yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
